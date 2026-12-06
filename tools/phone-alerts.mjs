@@ -1,14 +1,18 @@
 // Phone alerts with the page closed: after each reading the collector (tools/collect-history.mjs)
-// posts the war's new events to a public ntfy.sh topic, so anyone with the free ntfy app (Android,
+// posts the war's new events to an ntfy.sh topic, so anyone with the free ntfy app (Android,
 // iPhone) or ntfy.sh open in a browser gets them. Plain Node 22, no packages. The workflow sets:
-//   NTFY_TOPIC   the topic (empty: "dropintel"; "off" sends nothing)
+//   NTFY_TOPIC   the topic; empty or "off" sends nothing
 //   NTFY_SERVER  the server (empty: https://ntfy.sh)
-//   NTFY_TOKEN   an access token, only needed once the topic is reserved so that only DropIntel can
-//                post to it (on ntfy.sh's free plan anyone who knows a topic can post to it)
+//   NTFY_TOKEN   an access token for a reserved topic, so that only DropIntel can post to it
+// PAUSED since 6 Dec 2026: on ntfy.sh's free plan anyone who knows a topic can post to it, and
+// someone posted a scam to "dropintel", which the page named. Alerts are off unless NTFY_TOPIC
+// names a topic again; only do that for a topic only DropIntel can post to (reserved, with
+// NTFY_TOKEN), or strangers can post to every subscriber.
 // A failed post only warns: an alert is never worth a failed reading.
 
 export const DEFAULT_NTFY_SERVER = 'https://ntfy.sh';
-export const DEFAULT_NTFY_TOPIC = 'dropintel';
+// the public topic alerts went to until 6 Dec 2026; the page tells its subscribers to leave it
+export const PAUSED_NTFY_TOPIC = 'dropintel';
 export const PUBLIC_PAGE_ADDRESS = 'https://mrhamster112.github.io/DropIntel/';
 const ALERT_ICON_ADDRESS = `${PUBLIC_PAGE_ADDRESS}images/app-icons/icon-192.png`;
 // More changes than this in one reading (the collector was away for a while) become one summary,
@@ -34,13 +38,13 @@ export const PHONE_ALERT_STYLE_BY_EVENT_TYPE = {
   newWar: { priority: 4, tag: 'globe_with_meridians', title: () => 'A new Galactic War began' },
 };
 
-// The topic, server and token from the workflow's environment, with the defaults. topic is null
-// when alerts are off.
+// The topic, server and token from the workflow's environment. topic is null when alerts are off:
+// with no topic set (the default since 6 Dec 2026) or "off".
 export function readPhoneAlertSettings(environment = process.env) {
-  const topic = String(environment.NTFY_TOPIC || '').trim() || DEFAULT_NTFY_TOPIC;
+  const topic = String(environment.NTFY_TOPIC || '').trim();
   const server = (String(environment.NTFY_SERVER || '').trim() || DEFAULT_NTFY_SERVER).replace(/\/+$/, '');
   const token = String(environment.NTFY_TOKEN || '').trim() || null;
-  return { topic: topic.toLowerCase() === 'off' ? null : topic, server, token };
+  return { topic: topic === '' || topic.toLowerCase() === 'off' ? null : topic, server, token };
 }
 
 // "about 23 hours", "about 40 minutes": how long until a moment, for a message.

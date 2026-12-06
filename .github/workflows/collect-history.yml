@@ -43,9 +43,10 @@ jobs:
 
       - name: Record the war
         env:
-          # Phone alerts (tools/phone-alerts.mjs): the new events go to this ntfy.sh topic. Set the
-          # repository variable NTFY_TOPIC (Settings > Secrets and variables > Actions > Variables)
-          # to use another topic, or to "off" to stop them; empty means "dropintel". NTFY_TOKEN, a
+          # Phone alerts (tools/phone-alerts.mjs): PAUSED since 6 Dec 2026, after a stranger posted
+          # a scam to the public "dropintel" topic. They go to the ntfy.sh topic named by the
+          # repository variable NTFY_TOPIC (Settings > Secrets and variables > Actions > Variables);
+          # empty or "off" sends nothing. Only name a topic only DropIntel can post to. NTFY_TOKEN, a
           # secret, is only needed once the topic is reserved so that only DropIntel can post to it.
           NTFY_TOPIC: ${{ vars.NTFY_TOPIC }}
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
